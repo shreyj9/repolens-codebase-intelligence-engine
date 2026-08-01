@@ -1,0 +1,32 @@
+### Health
+GET http://localhost:8000/health
+
+### Upload a ZIP archive
+POST http://localhost:8000/api/v1/repositories
+Content-Type: multipart/form-data; boundary=RepoLensBoundary
+
+--RepoLensBoundary
+Content-Disposition: form-data; name="name"
+
+sample-repository
+--RepoLensBoundary
+Content-Disposition: form-data; name="archive"; filename="sample-repo.zip"
+Content-Type: application/zip
+
+< ./sample-repo.zip
+--RepoLensBoundary--
+
+### Index (replace 1 with the returned repository ID)
+POST http://localhost:8000/api/v1/repositories/1/index
+
+### Search
+GET http://localhost:8000/api/v1/repositories/1/search?q=create%20user
+
+### Impact
+GET http://localhost:8000/api/v1/repositories/1/impact?path=app/services/users.py
+
+### Cycles
+GET http://localhost:8000/api/v1/repositories/1/cycles
+
+### Endpoints
+GET http://localhost:8000/api/v1/repositories/1/endpoints
