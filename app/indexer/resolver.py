@@ -1,6 +1,5 @@
 from pathlib import PurePosixPath
 
-
 SOURCE_EXTENSIONS = [".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".go", ".rb"]
 
 

@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 
 from app.models import SourceFile, Symbol
 
-
 TOKEN_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 

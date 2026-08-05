@@ -27,7 +27,6 @@ from app.schemas import (
 from app.services.graph import GraphService
 from app.services.search import SearchService
 
-
 router = APIRouter(prefix="/api/v1")
 indexer = RepositoryIndexer()
 search_service = SearchService()

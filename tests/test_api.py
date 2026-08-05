@@ -10,19 +10,12 @@ def repository_zip() -> bytes:
     with ZipFile(buffer, "w") as archive:
         archive.writestr(
             "sample/app/service.py",
-            (
-                "from app.store import save\n\n"
-                "def create_user(name):\n"
-                "    return save(name)\n"
-            ),
+            ("from app.store import save\n\ndef create_user(name):\n    return save(name)\n"),
         )
 
         archive.writestr(
             "sample/app/store.py",
-            (
-                "def save(name):\n"
-                "    return {'name': name}\n"
-            ),
+            ("def save(name):\n    return {'name': name}\n"),
         )
 
         archive.writestr(
@@ -69,10 +62,7 @@ def test_upload_index_search_and_impact(client: TestClient) -> None:
     )
 
     assert search.status_code == 200
-    assert any(
-        result["name"] == "create_user"
-        for result in search.json()["results"]
-    )
+    assert any(result["name"] == "create_user" for result in search.json()["results"])
 
     impact = client.get(
         f"/api/v1/repositories/{repository_id}/impact",

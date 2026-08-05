@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 EXTENSION_TO_LANGUAGE = {
     ".py": "python",
     ".js": "javascript",

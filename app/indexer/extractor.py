@@ -164,9 +164,7 @@ class CodeExtractor:
             def visit_Call(self, node: ast.Call) -> None:
                 callee = CodeExtractor._python_call_name(node.func)
                 if callee:
-                    result.calls.append(
-                        ExtractedCall(callee, ".".join(scope) or None, node.lineno)
-                    )
+                    result.calls.append(ExtractedCall(callee, ".".join(scope) or None, node.lineno))
                 self.generic_visit(node)
 
         Visitor().visit(tree)
@@ -218,9 +216,11 @@ class CodeExtractor:
                     name = source[name_node.start_byte : name_node.end_byte].decode(
                         "utf-8", errors="replace"
                     )
-                    signature = source[node.start_byte : min(node.end_byte, node.start_byte + 240)].decode(
-                        "utf-8", errors="replace"
-                    ).split("\n", 1)[0]
+                    signature = (
+                        source[node.start_byte : min(node.end_byte, node.start_byte + 240)]
+                        .decode("utf-8", errors="replace")
+                        .split("\n", 1)[0]
+                    )
                     result.symbols.append(
                         ExtractedSymbol(
                             name=name,
@@ -237,7 +237,9 @@ class CodeExtractor:
                 if target:
                     result.imports.append(ExtractedImport(target, node.start_point[0] + 1))
             elif node_type in call_types:
-                function_node = node.child_by_field_name("function") or node.child_by_field_name("name")
+                function_node = node.child_by_field_name("function") or node.child_by_field_name(
+                    "name"
+                )
                 if function_node is not None:
                     callee = source[function_node.start_byte : function_node.end_byte].decode(
                         "utf-8", errors="replace"
@@ -280,9 +282,7 @@ class CodeExtractor:
                 name = match.group(1)
                 line = content.count("\n", 0, match.start()) + 1
                 signature = match.group(0).strip().split("{", 1)[0].strip()
-                result.symbols.append(
-                    ExtractedSymbol(name, name, kind, signature, line, line)
-                )
+                result.symbols.append(ExtractedSymbol(name, name, kind, signature, line, line))
 
         for line_number, line_text in enumerate(content.splitlines(), start=1):
             target = self._import_target_from_text(line_text)

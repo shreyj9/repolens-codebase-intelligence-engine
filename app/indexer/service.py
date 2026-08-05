@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import asdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import delete, select
@@ -29,7 +29,7 @@ class RepositoryIndexer:
             result = self._index(db, repository)
             repository.status = "ready"
             repository.parser_backend = result.parser_backend
-            repository.indexed_at = datetime.now(timezone.utc)
+            repository.indexed_at = datetime.now(UTC)
             repository.file_count = result.files_seen
             repository.symbol_count = result.symbols
             db.commit()
@@ -88,10 +88,12 @@ class RepositoryIndexer:
                 source_file.content_hash = digest
                 source_file.content = content
                 source_file.is_test = is_test_path(relative_path)
-                source_file.indexed_at = datetime.now(timezone.utc)
+                source_file.indexed_at = datetime.now(UTC)
                 db.execute(delete(Symbol).where(Symbol.source_file_id == source_file.id))
                 db.execute(delete(Endpoint).where(Endpoint.source_file_id == source_file.id))
-                db.execute(delete(CallReference).where(CallReference.source_file_id == source_file.id))
+                db.execute(
+                    delete(CallReference).where(CallReference.source_file_id == source_file.id)
+                )
                 db.flush()
                 updated += 1
 
@@ -130,26 +132,38 @@ class RepositoryIndexer:
                 )
 
         db.commit()
-        symbol_count = db.scalar(
-            select(Symbol).where(Symbol.repository_id == repository.id).with_only_columns(
-                __import__("sqlalchemy").func.count(Symbol.id)
+        symbol_count = (
+            db.scalar(
+                select(Symbol)
+                .where(Symbol.repository_id == repository.id)
+                .with_only_columns(__import__("sqlalchemy").func.count(Symbol.id))
             )
-        ) or 0
-        dependency_count = db.scalar(
-            select(DependencyEdge)
-            .where(DependencyEdge.repository_id == repository.id)
-            .with_only_columns(__import__("sqlalchemy").func.count(DependencyEdge.id))
-        ) or 0
-        endpoint_count = db.scalar(
-            select(Endpoint)
-            .where(Endpoint.repository_id == repository.id)
-            .with_only_columns(__import__("sqlalchemy").func.count(Endpoint.id))
-        ) or 0
-        call_count = db.scalar(
-            select(CallReference)
-            .where(CallReference.repository_id == repository.id)
-            .with_only_columns(__import__("sqlalchemy").func.count(CallReference.id))
-        ) or 0
+            or 0
+        )
+        dependency_count = (
+            db.scalar(
+                select(DependencyEdge)
+                .where(DependencyEdge.repository_id == repository.id)
+                .with_only_columns(__import__("sqlalchemy").func.count(DependencyEdge.id))
+            )
+            or 0
+        )
+        endpoint_count = (
+            db.scalar(
+                select(Endpoint)
+                .where(Endpoint.repository_id == repository.id)
+                .with_only_columns(__import__("sqlalchemy").func.count(Endpoint.id))
+            )
+            or 0
+        )
+        call_count = (
+            db.scalar(
+                select(CallReference)
+                .where(CallReference.repository_id == repository.id)
+                .with_only_columns(__import__("sqlalchemy").func.count(CallReference.id))
+            )
+            or 0
+        )
 
         return IndexResult(
             repository_id=repository.id,
