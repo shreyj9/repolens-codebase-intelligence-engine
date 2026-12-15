@@ -1,143 +1,146 @@
-# RepoLens
+# RepoLens — Pull Request Intelligence
 
-RepoLens is a codebase-intelligence API that indexes a repository, extracts structural metadata, searches symbols with BM25 ranking, and traces the transitive impact of a file change.
+Understand the potential impact of code changes before merging.
 
-It is built to answer practical questions such as:
+RepoLens is a developer intelligence platform that analyzes
+GitHub pull requests using static code analysis, dependency
+graphs, and explainable test recommendations.
 
-- Where is a symbol defined?
-- Which files depend on this module?
-- Which API endpoints exist in the repository?
-- What tests are likely related to a changed file?
-- Does the repository contain circular dependencies?
-- Which files actually changed since the last index?
+## The Problem
+
+Developers reviewing pull requests must determine which
+modules could be affected by changes and which tests are
+worth running. Manually tracing dependencies becomes
+increasingly difficult as repositories grow.
+
+RepoLens automates part of this process without executing
+the target repository's source code.
 
 ## Features
 
-- **Structural indexing:** symbols, imports, function calls, API endpoints, and test files
-- **Tree-sitter integration:** uses Tree-sitter language parsers when available, with a conservative fallback parser for unsupported files
-- **BM25 code search:** ranks files and symbols using names, signatures, paths, and extracted text
-- **Transitive impact analysis:** follows reverse dependency edges to identify affected files
-- **Circular-dependency detection:** returns strongly connected dependency components
-- **Incremental indexing:** hashes source files and only reparses files whose contents changed
-- **Redis caching:** caches search and analysis responses while keeping the database authoritative
-- **MySQL persistence:** Docker Compose starts a production-style MySQL and Redis stack
-- **Automated tests and CI:** unit and API tests run on every push
+- Analyze public GitHub pull requests from a single URL.
+- Automatically retrieve and index the reported base commit.
+- Identify changed and potentially affected source files.
+- Explain impact through shortest dependency paths.
+- Recommend relevant pytest candidate files.
+- Extract functions, classes, imports, calls and API endpoints.
+- Search source code and symbols using BM25 ranking.
+- Detect circular dependencies using Tarjan's algorithm.
+- Skip reparsing unchanged files using SHA-256 hashes
+  and persisted import snapshots.
+- Export analysis results as JSON.
+- Interactive browser-based dashboard.
+- REST API with Swagger documentation.
 
 ## Architecture
 
-```text
-Client
-  |
-  v
-FastAPI routes
-  |------------------------|
-  v                        v
-Indexing service       Analysis services
-  |                    |-- BM25 search
-  |                    |-- impact traversal
-  |                    |-- cycle detection
-  v                    v
-Tree-sitter/fallback   SQLAlchemy repository graph
-  |                        |
-  v                        v
-MySQL / SQLite          Redis cache
-```
+    Browser Dashboard
+           |
+       FastAPI
+           |
+    GitHub REST API
+           |
+    Repository Archive
+           |
+    Tree-sitter / Python AST
+           |
+    Dependency Graph + Database
+           |
+    Multi-source BFS
+           |
+    Impact Report + Test Candidates
 
-SQLite is the default for a zero-configuration local run. Docker Compose switches the application to MySQL and Redis.
+## Technology Stack
 
-## Quick start
+- Python, FastAPI, SQLAlchemy
+- Tree-sitter and Python AST
+- SQLite / MySQL
+- Optional Redis caching
+- HTML, CSS and JavaScript
+- Docker and Docker Compose
+- Pytest, Ruff and GitHub Actions
 
-### Local development
+## Local Setup
+
+Requires Python 3.11 or newer.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-cp .env.example .env
-pytest
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
-Open `http://localhost:8000/docs` for the interactive API documentation.
+Dashboard: http://localhost:8000
 
-### Docker
+API documentation: http://localhost:8000/docs
 
-```bash
-docker compose up --build -d
-curl http://localhost:8000/health
-docker compose ps
-```
+SQLite is used by default. Redis is optional for local use.
 
-Stop the stack with:
+## Usage
 
-```bash
-docker compose down
-```
+1. Open the dashboard.
+2. Enter a public GitHub pull request URL.
+3. Select Analyze PR.
+4. Review potentially affected files and dependency paths.
+5. Review recommended test candidates.
+6. Download the JSON report if needed.
 
-## Try the sample repository
+Example:
 
-The project contains a small repository under `examples/sample_repo`.
+https://github.com/pallets/click/pull/3533
 
-```bash
-python scripts/demo.py
-```
+## Initial Evaluation
 
-The script creates an archive, uploads it to RepoLens, indexes it, then prints search, impact, endpoint, test, and cycle-analysis results.
+RepoLens successfully analyzed three real pull requests
+from the Pallets Click open-source repository.
 
-## API
+| Pull Request | Files Indexed | Analysis Time |
+|---|---:|---:|
+| #2991 | 61 | 2.12s |
+| #3139 | 62 | 2.09s |
+| #3533 | 63 | 1.81s |
 
-| Method | Path | Purpose |
-|---|---|---|
-| `GET` | `/health` | Application, database, cache, and parser status |
-| `POST` | `/api/v1/repositories` | Upload a repository ZIP archive |
-| `POST` | `/api/v1/repositories/{id}/index` | Build or refresh the repository index |
-| `GET` | `/api/v1/repositories/{id}` | Repository metadata and indexing state |
-| `GET` | `/api/v1/repositories/{id}/search?q=...` | BM25-ranked file and symbol search |
-| `GET` | `/api/v1/repositories/{id}/impact?path=...` | Transitive reverse-dependency impact analysis |
-| `GET` | `/api/v1/repositories/{id}/cycles` | Circular dependency components |
-| `GET` | `/api/v1/repositories/{id}/endpoints` | Extracted HTTP endpoints |
-| `GET` | `/api/v1/repositories/{id}/tests?path=...` | Related test files |
+Mean observed end-to-end analysis time: 2.01 seconds.
 
-A ready-to-run request collection is included in `requests.http`.
-
-## Indexing behavior
-
-RepoLens currently recognizes common source extensions for Python, JavaScript, TypeScript, Java, Go, Ruby, and C-family languages. Parser coverage varies by language. Files that cannot be parsed still participate in full-text search and file-level dependency analysis when recognizable imports are present.
-
-Uploaded ZIP files are extracted with path-traversal and symlink checks. Generated directories, virtual environments, dependencies, and build artifacts are ignored by default.
+These are local measurements from three repository
+snapshots, not production performance guarantees.
 
 ## Testing
 
 ```bash
-pytest --cov=app --cov-report=term-missing
+DATABASE_URL="sqlite:///./audit_test.db" \
+python -m pytest -q --cov=app
+
 ruff check .
 ```
 
-The test suite covers:
+Development milestones:
 
-- archive safety
-- symbol and endpoint extraction
-- BM25 ranking
-- dependency impact traversal
-- cycle detection
-- incremental indexing
-- API upload/index/search flows
+- Expanded automated test suite from 6 to 30 passing tests.
+- Verified incremental parsing and duplicate-edge prevention.
+- Added import resolution regression tests.
+- Added multi-file impact analysis tests.
+- Added GitHub API tests using mocked responses.
+- Added archive security regression tests.
+- Verified live analysis of three open-source pull requests.
 
-## Project structure
+## Security and Limitations
 
-```text
-app/
-  api/          FastAPI routes
-  core/         configuration and cache integration
-  indexer/      parsing, extraction, and repository indexing
-  services/     search and graph analysis
-  db.py         database session and initialization
-  models.py     SQLAlchemy persistence models
-examples/       sample repository used by the demo
-scripts/        end-to-end demo
- tests/          unit and API tests
-```
+- Repository source code is analyzed, not executed.
+- Archive traversal and symbolic links are rejected.
+- Compressed and expanded archive size limits are enforced.
+- GitHub analysis currently supports public repositories.
+- Dependency resolution is static and may miss dynamic imports.
+- Analysis currently uses the reported PR base commit.
+- Test recommendations are advisory filename-based candidates.
+- Unauthenticated GitHub requests are subject to rate limits.
+- Additional access controls and resource management are
+  required before unrestricted public deployment.
 
-## Limitations
+## Project Status
 
-RepoLens is a static-analysis tool rather than a compiler. Dynamic imports, runtime dependency injection, reflection, generated code, and framework-specific routing can produce incomplete results. Impact output should therefore be treated as evidence for code review and testing, not as a formal guarantee.
+Working local MVP under active development.
+
+The next milestones are broader accuracy evaluation,
+restricted beta deployment and developer feedback.
