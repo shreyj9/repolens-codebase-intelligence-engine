@@ -16,7 +16,18 @@ def safe_extract_zip(archive_path: Path, destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
 
     with ZipFile(archive_path) as archive:
-        for member in archive.infolist():
+        members = archive.infolist()
+
+        if len(members) > 10000:
+            raise UnsafeArchiveError("Too many archive entries")
+
+        if sum(m.file_size for m in members) > 100 * 1024 * 1024:
+            raise UnsafeArchiveError("Expanded archive exceeds limit")
+
+        if any(m.file_size > 10 * 1024 * 1024 for m in members):
+            raise UnsafeArchiveError("Individual file exceeds limit")
+
+        for member in members:
             member_path = Path(member.filename)
             if member_path.is_absolute() or ".." in member_path.parts:
                 raise UnsafeArchiveError(f"Unsafe archive path: {member.filename}")

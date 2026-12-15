@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -9,10 +10,18 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.cache import cache
-from app.indexer.extractor import CodeExtractor, ExtractionResult
+from app.indexer.extractor import CodeExtractor, ExtractedImport, ExtractionResult
 from app.indexer.languages import IGNORED_DIRECTORIES, is_test_path, language_for_path
 from app.indexer.resolver import resolve_import
-from app.models import CallReference, DependencyEdge, Endpoint, Repository, SourceFile, Symbol
+from app.models import (
+    CallReference,
+    DependencyEdge,
+    Endpoint,
+    ImportSnapshot,
+    Repository,
+    SourceFile,
+    Symbol,
+)
 from app.schemas import IndexResult
 
 
@@ -54,7 +63,7 @@ class RepositoryIndexer:
         known_paths = set(disk_files)
 
         created = updated = unchanged = 0
-        used_tree_sitter = False
+        used_tree_sitter = repository.parser_backend == "tree-sitter"
         extractions: dict[str, ExtractionResult] = {}
 
         for relative_path, absolute_path in disk_files.items():
@@ -101,6 +110,11 @@ class RepositoryIndexer:
 
         deleted_paths = sorted(set(existing) - known_paths)
         for relative_path in deleted_paths:
+            db.execute(
+                delete(ImportSnapshot).where(
+                    ImportSnapshot.source_file_id == existing[relative_path].id
+                )
+            )
             db.delete(existing[relative_path])
 
         # Rebuild dependency edges so resolution remains correct after additions/deletions.
@@ -112,15 +126,45 @@ class RepositoryIndexer:
                 select(SourceFile).where(SourceFile.repository_id == repository.id)
             ).all()
         }
+        seen_edges: set[tuple[str, str]] = set()
         for path, source_file in all_source_files.items():
             extraction = extractions.get(path)
-            if extraction is None:
-                extraction = self.extractor.extract(
-                    root / path, source_file.content, source_file.language
+            snapshot = db.get(ImportSnapshot, source_file.id)
+
+            # Reuse imports when the file content has not changed.
+            if (
+                extraction is None
+                and snapshot is not None
+                and snapshot.content_hash == source_file.content_hash
+            ):
+                imports = [
+                    ExtractedImport(**item)
+                    for item in json.loads(snapshot.imports_json)
+                ]
+            else:
+                # Parse changed files or backfill older repositories.
+                if extraction is None:
+                    extraction = self.extractor.extract(
+                        root / path, source_file.content, source_file.language
+                    )
+
+                imports = extraction.imports
+                db.merge(
+                    ImportSnapshot(
+                        source_file_id=source_file.id,
+                        content_hash=source_file.content_hash,
+                        imports_json=json.dumps(
+                            [asdict(item) for item in imports]
+                        ),
+                    )
                 )
-                used_tree_sitter = used_tree_sitter or extraction.parser_backend == "tree-sitter"
-            for imported in extraction.imports:
-                resolved = resolve_import(path, imported.target, set(all_source_files))
+
+            for imported in imports:
+                resolved = resolve_import(path, imported.target, known_paths)
+                edge_key = (path, resolved)
+                if edge_key in seen_edges:
+                    continue
+                seen_edges.add(edge_key)
                 db.add(
                     DependencyEdge(
                         repository_id=repository.id,

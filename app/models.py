@@ -116,3 +116,14 @@ class Endpoint(Base):
     line: Mapped[int] = mapped_column(Integer, default=1)
 
     source_file: Mapped[SourceFile] = relationship(back_populates="endpoints")
+
+
+class ImportSnapshot(Base):
+    __tablename__ = "import_snapshots"
+
+    source_file_id: Mapped[int] = mapped_column(
+        ForeignKey("source_files.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    content_hash: Mapped[str] = mapped_column(String(64))
+    imports_json: Mapped[str] = mapped_column(Text)

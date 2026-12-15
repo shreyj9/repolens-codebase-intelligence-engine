@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepoLens | Pull Request Intelligence</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #0b1120;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+}
+nav {
+    padding: 20px 5%;
+    border-bottom: 1px solid #243047;
+    display: flex;
+    justify-content: space-between;
+}
+.brand { font-weight: 800; font-size: 24px; }
+.accent { color: #38bdf8; }
+main { max-width: 1100px; margin: auto; padding: 45px 24px; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.2; }
+h2 { font-size: 20px; }
+.muted { color: #94a3b8; }
+.panel, .metric {
+    background: #111b2e;
+    border: 1px solid #26344b;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 16px;
+}
+form { display: flex; gap: 12px; flex-wrap: wrap; }
+input {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px;
+    background: #0b1120;
+    color: white;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font-size: 15px;
+}
+button {
+    padding: 13px 20px;
+    border: 0;
+    background: #38bdf8;
+    color: #082f49;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+}
+button:disabled { opacity: .5; cursor: wait; }
+.secondary {
+    background: #26344b;
+    color: #e2e8f0;
+}
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 12px;
+}
+.metric strong {
+    display: block;
+    font-size: 30px;
+    color: #38bdf8;
+}
+.file {
+    padding: 12px 0;
+    border-bottom: 1px solid #26344b;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+}
+.path { color: #94a3b8; font-size: 12px; }
+.warning { color: #fbbf24; }
+.error { color: #f87171; }
+a { color: #38bdf8; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<nav>
+    <div class="brand">Repo<span class="accent">Lens</span></div>
+    <a href="/docs">API Documentation</a>
+</nav>
+
+<main>
+    <p class="accent">PULL REQUEST INTELLIGENCE</p>
+    <h1>Understand the impact<br>before you merge.</h1>
+    <p class="muted">
+        Discover potentially affected files, trace dependencies,
+        and identify relevant tests using static code analysis.
+    </p>
+
+    <section class="panel">
+        <h2>Analyze a pull request</h2>
+        <form id="analysisForm">
+            <input id="url" type="url" required
+                placeholder="https://github.com/owner/repo/pull/123">
+            <button id="analyze">Analyze PR</button>
+        </form>
+        <p>
+            <button id="example" class="secondary">
+                Try an example
+            </button>
+        </p>
+        <p id="status" role="status"></p>
+    </section>
+
+    <section id="results" hidden>
+        <h2 id="prTitle"></h2>
+
+        <div class="metrics" id="metrics"></div>
+
+        <div class="panel">
+            <h2>Changed files</h2>
+            <div id="changed"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Potentially affected files</h2>
+            <p class="muted">
+                Dependency paths show why each file was flagged.
+            </p>
+            <div id="affected"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Recommended pytest candidates</h2>
+            <p class="muted">
+                Filename-based candidates. Review before running tests.
+            </p>
+            <div id="tests"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Unrecognized files</h2>
+            <div id="unknown"></div>
+            <p id="warning" class="warning"></p>
+        </div>
+
+        <button id="download">Download JSON Report</button>
+    </section>
+
+    <p class="muted">
+        RepoLens — Static analysis, explainable dependency
+        graphs and developer intelligence.
+    </p>
+</main>
+
+<script>
+const el = id => document.getElementById(id);
+let report = null;
+
+// Render untrusted repository content as plain text.
+function renderFiles(id, files) {
+    const container = el(id);
+    container.replaceChildren();
+
+    if (!files.length) {
+        container.textContent = "None identified.";
+        return;
+    }
+
+    files.forEach(file => {
+        const row = document.createElement("div");
+        row.className = "file";
+        row.textContent = file;
+        container.appendChild(row);
+    });
+}
+
+function renderMetrics(data, elapsed) {
+    const container = el("metrics");
+    container.replaceChildren();
+
+    const metrics = [
+        ["Files indexed", data.index_summary.files_seen],
+        ["Changed files", data.changed_files.length],
+        ["Potentially affected", data.affected_count],
+        ["Pytest candidates", data.pytest_candidates.length],
+        ["Analysis time", elapsed + "s"]
+    ];
+
+    metrics.forEach(([label, value]) => {
+        const card = document.createElement("div");
+        card.className = "metric";
+
+        const number = document.createElement("strong");
+        number.textContent = value;
+
+        const caption = document.createElement("span");
+        caption.textContent = label;
+
+        card.append(number, caption);
+        container.appendChild(card);
+    });
+}
+
+el("example").onclick = () => {
+    el("url").value =
+        "https://github.com/pallets/click/pull/3533";
+};
+
+el("analysisForm").onsubmit = async event => {
+    event.preventDefault();
+
+    el("analyze").disabled = true;
+    el("results").hidden = true;
+    el("status").className = "muted";
+    el("status").textContent =
+        "Downloading repository and analyzing dependencies...";
+
+    const start = performance.now();
+
+    try {
+        const response = await fetch(
+            "/api/v1/analyze-pull-request", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    pull_request_url: el("url").value
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Analysis failed."
+            );
+        }
+
+        report = data;
+
+        const elapsed =
+            ((performance.now() - start) / 1000).toFixed(2);
+
+        el("prTitle").textContent =
+            data.pull_request.title;
+
+        renderMetrics(data, elapsed);
+        renderFiles("changed", data.changed_files);
+        renderFiles("tests", data.pytest_candidates);
+        renderFiles("unknown", data.unrecognized_files);
+
+        const affected = el("affected");
+        affected.replaceChildren();
+
+        if (!data.explanations.length) {
+            affected.textContent = "None identified.";
+        }
+
+        data.explanations.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "file";
+
+            const name = document.createElement("div");
+            name.textContent = item.file;
+
+            const path = document.createElement("div");
+            path.className = "path";
+            path.textContent =
+                item.dependency_path.join(" → ") +
+                " | Distance: " + item.distance;
+
+            row.append(name, path);
+            affected.appendChild(row);
+        });
+
+        el("warning").textContent =
+            data.analysis_warning;
+
+        el("results").hidden = false;
+        el("status").textContent = "Analysis complete.";
+
+    } catch (error) {
+        el("status").className = "error";
+        el("status").textContent =
+            "Error: " + error.message;
+    } finally {
+        el("analyze").disabled = false;
+    }
+};
+
+el("download").onclick = () => {
+    if (!report) return;
+
+    const blob = new Blob(
+        [JSON.stringify(report, null, 2)],
+        {type: "application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "repolens-report.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+</script>
+</body>
+</html>

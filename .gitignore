@@ -12,3 +12,13 @@ htmlcov/
 .DS_Store
 data/repos/*
 !data/repos/.gitkeep
+
+# Generated analysis reports
+pr_*.json
+repolens-report.json
+
+# Local runtime artifacts
+.ruff_cache/
+*.db-shm
+*.db-wal
+*.db-journal

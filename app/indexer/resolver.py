@@ -1,4 +1,5 @@
 from pathlib import PurePosixPath
+from posixpath import normpath
 
 SOURCE_EXTENSIONS = [".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".go", ".rb"]
 
@@ -25,8 +26,13 @@ def resolve_import(source_path: str, raw_target: str, known_paths: set[str]) -> 
         candidates.extend(_expand_candidates(module_path))
         candidates.extend(_expand_candidates(str(source.parent / module_path)))
 
+        # Support Python projects using a src/ package layout.
+        candidates.extend(
+            _expand_candidates(f"src/{module_path}")
+        )
+
     for candidate in candidates:
-        cleaned = str(PurePosixPath(candidate))
+        cleaned = normpath(candidate)
         if cleaned in known_paths:
             return cleaned
     return normalized_target

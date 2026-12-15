@@ -3,9 +3,12 @@ from __future__ import annotations
 import shutil
 import tempfile
 from pathlib import Path
+from urllib.error import URLError
 from uuid import uuid4
+from zipfile import BadZipFile
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -14,7 +17,7 @@ from app.core.config import get_settings
 from app.db import get_db
 from app.indexer.archive import UnsafeArchiveError, collapse_single_root, safe_extract_zip
 from app.indexer.service import RepositoryIndexer
-from app.models import Endpoint, Repository, SourceFile
+from app.models import DependencyEdge, Endpoint, Repository, SourceFile
 from app.schemas import (
     CycleResponse,
     EndpointRead,
@@ -24,8 +27,15 @@ from app.schemas import (
     SearchResponse,
     TestResponse,
 )
+from app.services.changes import analyze_changes
+from app.services.github import (
+    download_repository,
+    fetch_changed_files,
+    fetch_pull_request_metadata,
+)
 from app.services.graph import GraphService
 from app.services.search import SearchService
+from app.services.test_selection import select_tests
 
 router = APIRouter(prefix="/api/v1")
 indexer = RepositoryIndexer()
@@ -168,3 +178,182 @@ def repository_tests(
 ) -> dict:
     get_repository_or_404(db, repository_id)
     return {"path": path, "tests": graph_service.related_tests(db, repository_id, path)}
+
+
+class ChangeRequest(BaseModel):
+    changed_files: list[str] = Field(min_length=1, max_length=300)
+
+
+@router.post("/repositories/{repository_id}/changes")
+def repository_changes(
+    repository_id: int,
+    request: ChangeRequest,
+    db: Session = Depends(get_db),
+) -> dict:
+    repository = get_repository_or_404(db, repository_id)
+
+    if repository.status != "ready":
+        raise HTTPException(
+            status_code=409,
+            detail="Repository must be indexed first",
+        )
+
+    files = db.scalars(
+        select(SourceFile).where(
+            SourceFile.repository_id == repository_id
+        )
+    ).all()
+
+    edges = db.scalars(
+        select(DependencyEdge).where(
+            DependencyEdge.repository_id == repository_id
+        )
+    ).all()
+
+    result = analyze_changes(
+        request.changed_files,
+        [file.path for file in files],
+        [(edge.source_path, edge.target_path) for edge in edges],
+    )
+
+    impacted = set(result["affected_files"])
+    impacted.update(result["changed_files"])
+
+    result["recommended_tests"] = sorted(
+        file.path
+        for file in files
+        if file.is_test and file.path in impacted
+    )
+
+    result.update(
+        select_tests(
+            result["changed_files"],
+            result["recommended_tests"],
+        )
+    )
+
+    return result
+
+
+class PullRequestAnalysisRequest(BaseModel):
+    pull_request_url: str = Field(max_length=500)
+
+
+@router.post("/repositories/{repository_id}/pull-request")
+def analyze_pull_request(
+    repository_id: int,
+    request: PullRequestAnalysisRequest,
+    db: Session = Depends(get_db),
+) -> dict:
+    repository = get_repository_or_404(db, repository_id)
+
+    if repository.status != "ready":
+        raise HTTPException(
+            status_code=409,
+            detail="Repository must be indexed first",
+        )
+
+    try:
+        changed = fetch_changed_files(request.pull_request_url)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except (URLError, TimeoutError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to retrieve GitHub pull request",
+        ) from exc
+
+    if not changed:
+        raise HTTPException(
+            status_code=400,
+            detail="No changed files found",
+        )
+
+    result = repository_changes(
+        repository_id,
+        ChangeRequest(changed_files=changed),
+        db,
+    )
+
+    result["pull_request_url"] = request.pull_request_url
+    result["analysis_warning"] = (
+        "Results depend on the indexed repository matching "
+        "the pull request's repository and relevant revision. "
+        "Recommendations are not guaranteed to detect all regressions."
+    )
+
+    return result
+
+
+@router.post("/analyze-pull-request")
+def analyze_github_pull_request(
+    request: PullRequestAnalysisRequest,
+    db: Session = Depends(get_db),
+) -> dict:
+    try:
+        metadata = fetch_pull_request_metadata(
+            request.pull_request_url
+        )
+
+        changed = fetch_changed_files(
+            request.pull_request_url
+        )
+
+        latest = fetch_pull_request_metadata(
+            request.pull_request_url
+        )
+
+        if (
+            latest["head_sha"] != metadata["head_sha"]
+            or latest["base_sha"] != metadata["base_sha"]
+        ):
+            raise ValueError("Pull request changed; retry analysis")
+
+        archive = download_repository(
+            metadata["owner"],
+            metadata["repository"],
+            metadata["base_sha"],
+        )
+
+        if not changed:
+            raise ValueError("No changed files found")
+
+    except (ValueError, BadZipFile) as exc:
+        raise HTTPException(
+            status_code=400, detail=str(exc)
+        ) from exc
+
+    except (URLError, TimeoutError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="GitHub request failed",
+        ) from exc
+
+    with archive:
+        repository = upload_repository(
+            name=metadata["repository"],
+            archive=UploadFile(
+                file=archive,
+                filename="repository.zip",
+            ),
+            db=db,
+        )
+
+    index_result = indexer.index(db, repository)
+
+    result = repository_changes(
+        repository.id,
+        ChangeRequest(changed_files=changed),
+        db,
+    )
+
+    result["repository_id"] = repository.id
+    result["pull_request"] = metadata
+    result["index_summary"] = index_result.model_dump()
+    result["analysis_warning"] = (
+        "Analysis uses the reported PR base commit. "
+        "New files and changed dependencies may be missed. "
+        "Test recommendations are advisory."
+    )
+
+    return result
