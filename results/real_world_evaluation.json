@@ -1,0 +1,179 @@
+{
+  "attempted": 10,
+  "successful": 10,
+  "repositories": [
+    "https://github.com/pallets/click",
+    "https://github.com/pallets/itsdangerous",
+    "https://github.com/pallets/markupsafe"
+  ],
+  "mean_latency_seconds": 1.322,
+  "results": [
+    {
+      "url": "https://github.com/pallets/click/pull/2991",
+      "success": true,
+      "seconds": 1.597,
+      "files_indexed": 61,
+      "dependencies": 341,
+      "changed_files": 2,
+      "affected_files": 1,
+      "test_candidates": 1,
+      "unrecognized_files": [],
+      "base_sha": "565f36d5bc4a15d304337b749e113fb4477b1843",
+      "head_sha": "4679b1cbc35d05e1c250affaf8a3b7156bad6319"
+    },
+    {
+      "url": "https://github.com/pallets/click/pull/3139",
+      "success": true,
+      "seconds": 1.578,
+      "files_indexed": 62,
+      "dependencies": 363,
+      "changed_files": 5,
+      "affected_files": 3,
+      "test_candidates": 3,
+      "unrecognized_files": [
+        ".github/workflows/tests.yaml",
+        "CHANGES.rst",
+        "pyproject.toml",
+        "tests/test_stream_lifecycle.py"
+      ],
+      "base_sha": "b6afbf05ea6dbc8a4e7cdd448dd345c783973137",
+      "head_sha": "777a89e232d5771141be545ff749a7ad2eaa5fc2"
+    },
+    {
+      "url": "https://github.com/pallets/click/pull/3533",
+      "success": true,
+      "seconds": 1.56,
+      "files_indexed": 63,
+      "dependencies": 400,
+      "changed_files": 4,
+      "affected_files": 56,
+      "test_candidates": 21,
+      "unrecognized_files": [
+        "CHANGES.rst"
+      ],
+      "base_sha": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+      "head_sha": "051bb0f30b545cf7426deef819811815297c2798"
+    },
+    {
+      "url": "https://github.com/pallets/itsdangerous/pull/408",
+      "success": true,
+      "seconds": 1.161,
+      "files_indexed": 15,
+      "dependencies": 86,
+      "changed_files": 1,
+      "affected_files": 0,
+      "test_candidates": 0,
+      "unrecognized_files": [
+        ".github/workflows/publish.yaml"
+      ],
+      "base_sha": "f593a0584f2efe929200a20fd1f78f2c3e1dcb04",
+      "head_sha": "584138c73af1fc7701d37716543826dcfa314fc4"
+    },
+    {
+      "url": "https://github.com/pallets/itsdangerous/pull/407",
+      "success": true,
+      "seconds": 1.186,
+      "files_indexed": 15,
+      "dependencies": 86,
+      "changed_files": 8,
+      "affected_files": 0,
+      "test_candidates": 0,
+      "unrecognized_files": [
+        "README.md",
+        "docs/_static/itsdangerous-horizontal.svg",
+        "docs/_static/itsdangerous-icon.svg",
+        "docs/_static/itsdangerous-logo-sidebar.png",
+        "docs/_static/itsdangerous-logo.png",
+        "docs/_static/itsdangerous-vertical.svg",
+        "docs/index.rst"
+      ],
+      "base_sha": "09a8e058a9cca4cae9fb993d936957278cbec151",
+      "head_sha": "38774c9ae5f73312fdfe2abc1267cf19dccb4d21"
+    },
+    {
+      "url": "https://github.com/pallets/itsdangerous/pull/406",
+      "success": true,
+      "seconds": 1.133,
+      "files_indexed": 15,
+      "dependencies": 86,
+      "changed_files": 2,
+      "affected_files": 0,
+      "test_candidates": 0,
+      "unrecognized_files": [
+        "CHANGES.rst"
+      ],
+      "base_sha": "4dffa1963f896a0a311dec3c14f003a5f382c446",
+      "head_sha": "4bb03cd6819228f30079885297299fe568a62863"
+    },
+    {
+      "url": "https://github.com/pallets/itsdangerous/pull/405",
+      "success": true,
+      "seconds": 1.113,
+      "files_indexed": 15,
+      "dependencies": 86,
+      "changed_files": 6,
+      "affected_files": 5,
+      "test_candidates": 3,
+      "unrecognized_files": [
+        ".github/workflows/tests.yaml",
+        "CHANGES.rst",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "base_sha": "117218e006641644a038772e557a3ae6cb1448a1",
+      "head_sha": "7edfa12ed562c5d5e9d6faa06812e42f02efb0e0"
+    },
+    {
+      "url": "https://github.com/pallets/markupsafe/pull/538",
+      "success": true,
+      "seconds": 1.526,
+      "files_indexed": 13,
+      "dependencies": 42,
+      "changed_files": 4,
+      "affected_files": 0,
+      "test_candidates": 0,
+      "unrecognized_files": [
+        ".github/workflows/tests.yaml",
+        "CHANGES.rst",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "base_sha": "bc4f311db3d0bf6374dbb8e33903109cf44304e9",
+      "head_sha": "92c867bf1ee4808dbd2148bd826baae71b7c98e2"
+    },
+    {
+      "url": "https://github.com/pallets/markupsafe/pull/537",
+      "success": true,
+      "seconds": 1.212,
+      "files_indexed": 13,
+      "dependencies": 44,
+      "changed_files": 4,
+      "affected_files": 0,
+      "test_candidates": 0,
+      "unrecognized_files": [
+        ".github/workflows/publish.yaml",
+        "CHANGES.rst",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "base_sha": "73c3be1596906daf3e642e51852af5a019c5e1ea",
+      "head_sha": "ece26078ec168ebac69f02877238e68d4b376c91"
+    },
+    {
+      "url": "https://github.com/pallets/markupsafe/pull/536",
+      "success": true,
+      "seconds": 1.151,
+      "files_indexed": 13,
+      "dependencies": 44,
+      "changed_files": 2,
+      "affected_files": 0,
+      "test_candidates": 0,
+      "unrecognized_files": [
+        ".github/workflows/publish.yaml",
+        "pyproject.toml"
+      ],
+      "base_sha": "ff1eaff921f92db57327752bbc37472d37fb9b21",
+      "head_sha": "d8ae19e6e45b5512472b74fe5c60b7f6aa18d70f"
+    }
+  ]
+}

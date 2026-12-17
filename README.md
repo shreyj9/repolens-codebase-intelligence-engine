@@ -28,7 +28,8 @@ the target repository's source code.
 - Detect circular dependencies using Tarjan's algorithm.
 - Skip reparsing unchanged files using SHA-256 hashes
   and persisted import snapshots.
-- Export analysis results as JSON.
+- Export analysis results as JSON or Markdown.
+- Copy formatted reports into GitHub PR discussions.
 - Interactive browser-based dashboard.
 - REST API with Swagger documentation.
 
@@ -90,21 +91,24 @@ Example:
 
 https://github.com/pallets/click/pull/3533
 
-## Initial Evaluation
+## Real-World Evaluation
 
-RepoLens successfully analyzed three real pull requests
-from the Pallets Click open-source repository.
+- Evaluated 10 real pull requests across 3 open-source repositories.
+- Click: 3/3 successful analyses.
+- ItsDangerous: 4/4 successful analyses.
+- MarkupSafe: 3/3 successful analyses.
+- Mean local analysis latency: 1.322 seconds.
+- Execution success rate: 100% across evaluated cases.
+- Automated tests: 30 passing with 83% code coverage.
 
-| Pull Request | Files Indexed | Analysis Time |
-|---|---:|---:|
-| #2991 | 61 | 2.12s |
-| #3139 | 62 | 2.09s |
-| #3533 | 63 | 1.81s |
+[Detailed evaluation results](results/real_world_evaluation.json)
 
-Mean observed end-to-end analysis time: 2.01 seconds.
+To repeat the evaluation, start the application and run
+`python scripts/evaluate.py`.
 
-These are local measurements from three repository
-snapshots, not production performance guarantees.
+Results measure execution success and latency, not
+recommendation accuracy. Network conditions and repository
+revisions may vary between runs.
 
 ## Testing
 
