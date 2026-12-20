@@ -1,0 +1,40 @@
+name: RepoLens PR Impact Analysis
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  impact-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: python -m pip install -r requirements-dev.txt
+
+      - name: Analyze pull request
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python -m scripts.pr_report \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA"
+
+      - name: Publish report summary
+        run: cat pr-report/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repolens-impact-report
+          path: pr-report/

@@ -148,3 +148,46 @@ Working local MVP under active development.
 
 The next milestones are broader accuracy evaluation,
 restricted beta deployment and developer feedback.
+
+## Impact Analysis Accuracy
+
+A reproducible controlled evaluation compares predicted file
+dependencies against manually specified reference sets and
+test recommendations against observed Python runtime coverage.
+
+| Metric | Impact analysis | Test selection |
+|---|---:|---:|
+| Precision | 100% | 100% |
+| Recall | 90% | 87.5% |
+| F1 score | 94.74% | 93.33% |
+
+The evaluation covers six change scenarios and four executed
+test files. A dynamically imported dependency was missed,
+illustrating the limitations of static dependency analysis.
+
+These controlled results do not establish general accuracy
+across arbitrary repositories or guarantee regression detection.
+
+Reproduce the evaluation:
+
+    python -m scripts.evaluate_accuracy
+
+Raw results: `results/accuracy_evaluation.json`.
+
+## Automated Pull Request Reports
+
+RepoLens integrates with GitHub Actions to analyze pull requests
+against their Git merge base and generate:
+
+- Changed and potentially impacted files.
+- Recommended regression tests.
+- Unrecognized file paths.
+- Downloadable JSON and Markdown analysis reports.
+- GitHub Actions job summaries.
+
+Run the analysis locally:
+
+    python -m scripts.pr_report --base HEAD~1 --head HEAD
+
+Recommendations are advisory and do not replace complete
+regression testing.

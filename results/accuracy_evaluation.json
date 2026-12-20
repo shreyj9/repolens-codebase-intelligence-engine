@@ -1,0 +1,184 @@
+{
+  "evaluation_type": "controlled file-level evaluation",
+  "cases": 6,
+  "test_files_executed": 4,
+  "impact_metrics": {
+    "true_positives": 9,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1.0,
+    "recall": 0.9,
+    "f1": 0.9474
+  },
+  "test_selection_metrics": {
+    "true_positives": 7,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1.0,
+    "recall": 0.875,
+    "f1": 0.9333
+  },
+  "results": [
+    {
+      "case": "Storage change",
+      "changed_files": [
+        "samplepkg/storage.py"
+      ],
+      "impact": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "test_selection": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "coverage_reference_tests": [
+        "tests/test_service.py",
+        "tests/test_storage.py"
+      ],
+      "predicted_tests": [
+        "tests/test_service.py",
+        "tests/test_storage.py"
+      ]
+    },
+    {
+      "case": "Service change",
+      "changed_files": [
+        "samplepkg/service.py"
+      ],
+      "impact": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "test_selection": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "coverage_reference_tests": [
+        "tests/test_service.py"
+      ],
+      "predicted_tests": [
+        "tests/test_service.py"
+      ]
+    },
+    {
+      "case": "Formatting change",
+      "changed_files": [
+        "samplepkg/formatting.py"
+      ],
+      "impact": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "test_selection": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "coverage_reference_tests": [
+        "tests/test_formatting.py"
+      ],
+      "predicted_tests": [
+        "tests/test_formatting.py"
+      ]
+    },
+    {
+      "case": "Dynamic import",
+      "changed_files": [
+        "samplepkg/plugin.py"
+      ],
+      "impact": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "missed": [
+          "tests/test_dynamic.py"
+        ],
+        "unexpected": []
+      },
+      "test_selection": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "missed": [
+          "tests/test_dynamic.py"
+        ],
+        "unexpected": []
+      },
+      "coverage_reference_tests": [
+        "tests/test_dynamic.py"
+      ],
+      "predicted_tests": []
+    },
+    {
+      "case": "Unused module",
+      "changed_files": [
+        "samplepkg/unused.py"
+      ],
+      "impact": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "test_selection": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "coverage_reference_tests": [],
+      "predicted_tests": []
+    },
+    {
+      "case": "Multiple changes",
+      "changed_files": [
+        "samplepkg/storage.py",
+        "samplepkg/formatting.py"
+      ],
+      "impact": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "test_selection": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "missed": [],
+        "unexpected": []
+      },
+      "coverage_reference_tests": [
+        "tests/test_formatting.py",
+        "tests/test_service.py",
+        "tests/test_storage.py"
+      ],
+      "predicted_tests": [
+        "tests/test_formatting.py",
+        "tests/test_service.py",
+        "tests/test_storage.py"
+      ]
+    }
+  ]
+}
