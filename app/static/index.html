@@ -107,13 +107,35 @@ a { color: #38bdf8; }
                 Try an example
             </button>
         </p>
-        <p id="status" role="status"></p>
+        <label style="display:flex;align-items:center;justify-content:flex-start;gap:10px;width:fit-content;margin:12px 0;cursor:pointer">
+        <input type="checkbox" id="includeAI" style="flex:0 0 auto;width:16px;height:16px;min-width:0;margin:0;padding:0;accent-color:#38bdf8">
+        Generate AI-assisted review
+    </label>
+    <p class="muted">
+        Optional model-generated explanations of static analysis.
+    </p>
+    <p id="status" role="status"></p>
     </section>
 
     <section id="results" hidden>
         <h2 id="prTitle"></h2>
 
         <div class="metrics" id="metrics"></div>
+
+        <div class="panel">
+            <h2>GitHub project context</h2>
+            <div id="githubContext"></div>
+        </div>
+
+        <div class="panel" id="aiPanel" hidden>
+            <h2>AI-prioritized engineering review</h2>
+            <p id="aiStatus" class="muted"></p>
+            <div id="aiHighlights"></div>
+            <details>
+                <summary>Supporting evidence</summary>
+                <div id="aiEvidence"></div>
+            </details>
+        </div>
 
         <div class="panel">
             <h2>Changed files</h2>
@@ -225,7 +247,8 @@ el("analysisForm").onsubmit = async event => {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({
-                    pull_request_url: el("url").value
+                    pull_request_url: el("url").value,
+                    include_ai: el("includeAI").checked
                 })
             }
         );
@@ -249,6 +272,53 @@ el("analysisForm").onsubmit = async event => {
             data.pull_request.title;
 
         renderMetrics(data, elapsed);
+
+        const pr = data.pull_request;
+        const context = (pr.issue_references || []).map(
+            n => "Referenced issue #" + n + " (from PR description)"
+        );
+
+        if (pr.milestone) {
+            context.push(
+                "Milestone: " + pr.milestone.title +
+                " (" + pr.milestone.state + ")"
+            );
+        }
+
+        renderFiles("githubContext", context);
+
+        const ai = data.ai_review;
+
+        el("aiPanel").hidden = !ai;
+
+        if (ai) {
+            if (ai.status === "generated") {
+                el("aiStatus").textContent =
+                    ai.model + " | " +
+                    ai.latency_seconds + "s | " +
+                    ai.total_tokens + " tokens. " +
+                    ai.warning;
+
+                renderFiles("aiHighlights",
+                    ai.highlights.map(item =>
+                        item.claim + " [" +
+                        item.citations.join(", ") + "]"
+                    )
+                );
+
+                renderFiles("aiEvidence",
+                    ai.evidence.map(item =>
+                        item.id + " | " + item.kind + ": " +
+                        JSON.stringify(item.data)
+                    )
+                );
+            } else {
+                el("aiStatus").textContent =
+                    ai.message || ai.status;
+                renderFiles("aiHighlights", []);
+                renderFiles("aiEvidence", []);
+            }
+        }
         renderFiles("changed", data.changed_files);
         renderFiles("tests", data.pytest_candidates);
         renderFiles("unknown", data.unrecognized_files);
@@ -352,6 +422,23 @@ function markdownReport(data) {
         "### Unrecognized files",
         bullets(data.unrecognized_files),
         "",
+        ...(data.ai_review?.status === "generated" ? [
+            "### AI-assisted review",
+            "",
+            ...data.ai_review.highlights.map(item =>
+                "- " + safe(item.claim) + " [" +
+                safe(item.citations.join(", ")) + "]"
+            ),
+            "",
+            "### Supporting evidence",
+            ...data.ai_review.evidence.map(item =>
+                "- " + safe(item.id + ": " + JSON.stringify(item.data))
+            ),
+            "",
+            safe(data.ai_review.warning),
+            ""
+        ] : []),
+
         "### Limitations",
         safe(data.analysis_warning),
         "",

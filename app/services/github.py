@@ -92,6 +92,18 @@ def fetch_pull_request_metadata(url):
         "base_sha": sha,
         "head_sha": data["head"]["sha"],
         "title": data["title"],
+        "issue_references": sorted({
+            int(number)
+            for number in re.findall(
+                r"\b(?:closes?|closed|fix(?:es|ed)?|resolves?|resolved)\s+#(\d+)",
+                data.get("body") or "",
+                flags=re.IGNORECASE,
+            )
+        })[:20],
+        "milestone": {
+            "title": data["milestone"]["title"],
+            "state": data["milestone"]["state"],
+        } if data.get("milestone") else None,
     }
 
 

@@ -27,6 +27,7 @@ from app.schemas import (
     SearchResponse,
     TestResponse,
 )
+from app.services.ai_review import generate_review
 from app.services.changes import analyze_changes
 from app.services.github import (
     download_repository,
@@ -237,6 +238,7 @@ def repository_changes(
 
 class PullRequestAnalysisRequest(BaseModel):
     pull_request_url: str = Field(max_length=500)
+    include_ai: bool = False
 
 
 @router.post("/repositories/{repository_id}/pull-request")
@@ -355,5 +357,8 @@ def analyze_github_pull_request(
         "New files and changed dependencies may be missed. "
         "Test recommendations are advisory."
     )
+
+    if request.include_ai:
+        result["ai_review"] = generate_review(result)
 
     return result

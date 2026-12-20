@@ -191,3 +191,62 @@ Run the analysis locally:
 
 Recommendations are advisory and do not replace complete
 regression testing.
+
+## AI-Assisted Engineering Intelligence
+
+RepoLens optionally uses a local Qwen2.5-Coder 3B model
+through Ollama to prioritize engineering evidence.
+
+The existing deterministic analysis engine remains the
+source of dependency paths, changed files and test candidates.
+AI-selected references are validated against supplied evidence
+and rendered using deterministic factual statements.
+
+GitHub context includes closing-keyword issue references
+from PR descriptions and available PR milestone metadata.
+
+### Run locally
+
+    ollama serve
+
+In another terminal:
+
+    ollama pull qwen2.5-coder:3b
+    export REPOLENS_AI_PROVIDER=ollama
+    python -m uvicorn app.main:app --port 8001
+
+Enable AI-assisted review in the dashboard.
+
+Gemini is also implemented as an optional provider, but
+successful Gemini generation has not been verified because
+the configured account exhausted its prepaid credits.
+
+### AI Evaluation
+
+Five real pull requests across Click, ItsDangerous and
+MarkupSafe were evaluated using local inference.
+
+| Metric | Result |
+|---|---:|
+| Successful AI reviews | 5/5 |
+| Grounded statements | 22 |
+| Valid citation identifiers | 22/22 |
+| Mean AI generation latency | 3.343 seconds |
+| Total tokens | 3,124 |
+
+An initial free-text evaluation revealed unsupported claims
+despite valid citation IDs. The revised system renders
+AI-selected evidence through deterministic statements.
+
+These results do not establish general prediction accuracy
+or the absence of all possible AI-related errors.
+
+Reproduce with the local server running on port 8001:
+
+    python -m scripts.evaluate_ai
+
+Raw results are stored in results/ai_evaluation.json.
+The earlier evaluation is preserved for comparison.
+
+AI inference is optional; the existing GitHub Actions
+pull request workflow continues to use deterministic analysis.

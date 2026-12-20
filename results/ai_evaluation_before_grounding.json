@@ -1,0 +1,563 @@
+{
+  "summary": {
+    "attempted": 5,
+    "successful": 5,
+    "claims": 22,
+    "citations": 32,
+    "valid_citations": 32,
+    "mean_ai_seconds": 3.306,
+    "total_tokens": 3124
+  },
+  "results": [
+    {
+      "url": "https://github.com/pallets/click/pull/2991",
+      "pull_request": {
+        "owner": "pallets",
+        "repository": "click",
+        "number": 2991,
+        "base_sha": "565f36d5bc4a15d304337b749e113fb4477b1843",
+        "head_sha": "4679b1cbc35d05e1c250affaf8a3b7156bad6319",
+        "title": "fix a race in `click.testing.StreamMixer`'s finalization, seen in a multi-threaded context",
+        "issue_references": [
+          2993
+        ],
+        "milestone": {
+          "title": "8.2.2",
+          "state": "closed"
+        }
+      },
+      "status": "generated",
+      "end_to_end_seconds": 6.443,
+      "ai_seconds": 4.318,
+      "total_tokens": 595,
+      "claims": 6,
+      "citations": 6,
+      "valid_citations": 6,
+      "highlights": [
+        {
+          "claim": "The pull request modifies the `testing.py` file in the `src/click` directory.",
+          "citations": [
+            "E001"
+          ]
+        },
+        {
+          "claim": "The pull request also modifies the `test_testing.py` file in the `tests` directory.",
+          "citations": [
+            "E002"
+          ]
+        },
+        {
+          "claim": "The pull request introduces a dependency between `testing.py` and `conftest.py` in the `tests` directory.",
+          "citations": [
+            "E003"
+          ]
+        },
+        {
+          "claim": "The pull request suggests a new test in `test_testing.py`.",
+          "citations": [
+            "E004"
+          ]
+        },
+        {
+          "claim": "The pull request references an issue with ID 2993.",
+          "citations": [
+            "E005"
+          ]
+        },
+        {
+          "claim": "The pull request is part of the 8.2.2 milestone.",
+          "citations": [
+            "E006"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E001",
+          "kind": "changed_file",
+          "data": "src/click/testing.py"
+        },
+        {
+          "id": "E002",
+          "kind": "changed_file",
+          "data": "tests/test_testing.py"
+        },
+        {
+          "id": "E003",
+          "kind": "dependency_path",
+          "data": {
+            "file": "tests/conftest.py",
+            "dependency_path": [
+              "src/click/testing.py",
+              "tests/conftest.py"
+            ],
+            "distance": 1
+          }
+        },
+        {
+          "id": "E004",
+          "kind": "recommended_test",
+          "data": "tests/test_testing.py"
+        },
+        {
+          "id": "E005",
+          "kind": "mentioned_issue",
+          "data": 2993
+        },
+        {
+          "id": "E006",
+          "kind": "pull_request_milestone",
+          "data": {
+            "title": "8.2.2",
+            "state": "closed"
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/pallets/click/pull/3139",
+      "pull_request": {
+        "owner": "pallets",
+        "repository": "click",
+        "number": 3139,
+        "base_sha": "b6afbf05ea6dbc8a4e7cdd448dd345c783973137",
+        "head_sha": "777a89e232d5771141be545ff749a7ad2eaa5fc2",
+        "title": "`NamedTextIOWrapper`: stop closing buffer",
+        "issue_references": [],
+        "milestone": {
+          "title": "8.3.2",
+          "state": "closed"
+        }
+      },
+      "status": "generated",
+      "end_to_end_seconds": 4.28,
+      "ai_seconds": 2.602,
+      "total_tokens": 798,
+      "claims": 4,
+      "citations": 4,
+      "valid_citations": 4,
+      "highlights": [
+        {
+          "claim": "The pull request modifies the workflow file for testing.",
+          "citations": [
+            "E001"
+          ]
+        },
+        {
+          "claim": "The pull request updates the changelog.",
+          "citations": [
+            "E002"
+          ]
+        },
+        {
+          "claim": "The pull request updates the project configuration file.",
+          "citations": [
+            "E003"
+          ]
+        },
+        {
+          "claim": "The pull request modifies the testing module.",
+          "citations": [
+            "E004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E001",
+          "kind": "changed_file",
+          "data": ".github/workflows/tests.yaml"
+        },
+        {
+          "id": "E002",
+          "kind": "changed_file",
+          "data": "CHANGES.rst"
+        },
+        {
+          "id": "E003",
+          "kind": "changed_file",
+          "data": "pyproject.toml"
+        },
+        {
+          "id": "E004",
+          "kind": "changed_file",
+          "data": "src/click/testing.py"
+        },
+        {
+          "id": "E005",
+          "kind": "changed_file",
+          "data": "tests/test_stream_lifecycle.py"
+        },
+        {
+          "id": "E006",
+          "kind": "dependency_path",
+          "data": {
+            "file": "tests/conftest.py",
+            "dependency_path": [
+              "src/click/testing.py",
+              "tests/conftest.py"
+            ],
+            "distance": 1
+          }
+        },
+        {
+          "id": "E007",
+          "kind": "dependency_path",
+          "data": {
+            "file": "tests/test_options.py",
+            "dependency_path": [
+              "src/click/testing.py",
+              "tests/test_options.py"
+            ],
+            "distance": 1
+          }
+        },
+        {
+          "id": "E008",
+          "kind": "dependency_path",
+          "data": {
+            "file": "tests/test_testing.py",
+            "dependency_path": [
+              "src/click/testing.py",
+              "tests/test_testing.py"
+            ],
+            "distance": 1
+          }
+        },
+        {
+          "id": "E009",
+          "kind": "recommended_test",
+          "data": "tests/test_options.py"
+        },
+        {
+          "id": "E010",
+          "kind": "recommended_test",
+          "data": "tests/test_stream_lifecycle.py"
+        },
+        {
+          "id": "E011",
+          "kind": "recommended_test",
+          "data": "tests/test_testing.py"
+        },
+        {
+          "id": "E012",
+          "kind": "unrecognized_file",
+          "data": ".github/workflows/tests.yaml"
+        },
+        {
+          "id": "E013",
+          "kind": "unrecognized_file",
+          "data": "CHANGES.rst"
+        },
+        {
+          "id": "E014",
+          "kind": "unrecognized_file",
+          "data": "pyproject.toml"
+        },
+        {
+          "id": "E015",
+          "kind": "unrecognized_file",
+          "data": "tests/test_stream_lifecycle.py"
+        },
+        {
+          "id": "E016",
+          "kind": "pull_request_milestone",
+          "data": {
+            "title": "8.3.2",
+            "state": "closed"
+          }
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/pallets/itsdangerous/pull/408",
+      "pull_request": {
+        "owner": "pallets",
+        "repository": "itsdangerous",
+        "number": 408,
+        "base_sha": "f593a0584f2efe929200a20fd1f78f2c3e1dcb04",
+        "head_sha": "584138c73af1fc7701d37716543826dcfa314fc4",
+        "title": "remove slsa provenance",
+        "issue_references": [],
+        "milestone": null
+      },
+      "status": "generated",
+      "end_to_end_seconds": 4.399,
+      "ai_seconds": 3.214,
+      "total_tokens": 403,
+      "claims": 4,
+      "citations": 4,
+      "valid_citations": 4,
+      "highlights": [
+        {
+          "claim": "The pull request introduces a new workflow file that is not recognized by the GitHub Actions system.",
+          "citations": [
+            "E002"
+          ]
+        },
+        {
+          "claim": "The pull request modifies the existing workflow file, which could potentially break existing workflows or cause unexpected behavior.",
+          "citations": [
+            "E001"
+          ]
+        },
+        {
+          "claim": "The pull request introduces a new file that is not part of the project's standard directory structure, which could lead to confusion or errors in the future.",
+          "citations": [
+            "E002"
+          ]
+        },
+        {
+          "claim": "The pull request modifies the existing workflow file, which could potentially introduce bugs or errors that are not immediately apparent.",
+          "citations": [
+            "E001"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E001",
+          "kind": "changed_file",
+          "data": ".github/workflows/publish.yaml"
+        },
+        {
+          "id": "E002",
+          "kind": "unrecognized_file",
+          "data": ".github/workflows/publish.yaml"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/pallets/itsdangerous/pull/407",
+      "pull_request": {
+        "owner": "pallets",
+        "repository": "itsdangerous",
+        "number": 407,
+        "base_sha": "09a8e058a9cca4cae9fb993d936957278cbec151",
+        "head_sha": "38774c9ae5f73312fdfe2abc1267cf19dccb4d21",
+        "title": "svg logo",
+        "issue_references": [],
+        "milestone": null
+      },
+      "status": "generated",
+      "end_to_end_seconds": 5.145,
+      "ai_seconds": 3.822,
+      "total_tokens": 793,
+      "claims": 4,
+      "citations": 14,
+      "valid_citations": 14,
+      "highlights": [
+        {
+          "claim": "The pull request modifies the project's documentation.",
+          "citations": [
+            "E001",
+            "E002",
+            "E003",
+            "E004",
+            "E005",
+            "E006",
+            "E007",
+            "E008"
+          ]
+        },
+        {
+          "claim": "The pull request includes new or updated images for the project's logo and icons.",
+          "citations": [
+            "E004",
+            "E005",
+            "E006",
+            "E007"
+          ]
+        },
+        {
+          "claim": "The pull request modifies the project's configuration file.",
+          "citations": [
+            "E007"
+          ]
+        },
+        {
+          "claim": "The pull request updates the project's main documentation page.",
+          "citations": [
+            "E008"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E001",
+          "kind": "changed_file",
+          "data": "README.md"
+        },
+        {
+          "id": "E002",
+          "kind": "changed_file",
+          "data": "docs/_static/itsdangerous-horizontal.svg"
+        },
+        {
+          "id": "E003",
+          "kind": "changed_file",
+          "data": "docs/_static/itsdangerous-icon.svg"
+        },
+        {
+          "id": "E004",
+          "kind": "changed_file",
+          "data": "docs/_static/itsdangerous-logo-sidebar.png"
+        },
+        {
+          "id": "E005",
+          "kind": "changed_file",
+          "data": "docs/_static/itsdangerous-logo.png"
+        },
+        {
+          "id": "E006",
+          "kind": "changed_file",
+          "data": "docs/_static/itsdangerous-vertical.svg"
+        },
+        {
+          "id": "E007",
+          "kind": "changed_file",
+          "data": "docs/conf.py"
+        },
+        {
+          "id": "E008",
+          "kind": "changed_file",
+          "data": "docs/index.rst"
+        },
+        {
+          "id": "E009",
+          "kind": "unrecognized_file",
+          "data": "README.md"
+        },
+        {
+          "id": "E010",
+          "kind": "unrecognized_file",
+          "data": "docs/_static/itsdangerous-horizontal.svg"
+        },
+        {
+          "id": "E011",
+          "kind": "unrecognized_file",
+          "data": "docs/_static/itsdangerous-icon.svg"
+        },
+        {
+          "id": "E012",
+          "kind": "unrecognized_file",
+          "data": "docs/_static/itsdangerous-logo-sidebar.png"
+        },
+        {
+          "id": "E013",
+          "kind": "unrecognized_file",
+          "data": "docs/_static/itsdangerous-logo.png"
+        },
+        {
+          "id": "E014",
+          "kind": "unrecognized_file",
+          "data": "docs/_static/itsdangerous-vertical.svg"
+        },
+        {
+          "id": "E015",
+          "kind": "unrecognized_file",
+          "data": "docs/index.rst"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/pallets/markupsafe/pull/538",
+      "pull_request": {
+        "owner": "pallets",
+        "repository": "markupsafe",
+        "number": 538,
+        "base_sha": "bc4f311db3d0bf6374dbb8e33903109cf44304e9",
+        "head_sha": "92c867bf1ee4808dbd2148bd826baae71b7c98e2",
+        "title": "drop python 3.10",
+        "issue_references": [],
+        "milestone": {
+          "title": "3.1.0",
+          "state": "open"
+        }
+      },
+      "status": "generated",
+      "end_to_end_seconds": 3.807,
+      "ai_seconds": 2.575,
+      "total_tokens": 535,
+      "claims": 4,
+      "citations": 4,
+      "valid_citations": 4,
+      "highlights": [
+        {
+          "claim": "The pull request introduces changes to the workflow file.",
+          "citations": [
+            "E001"
+          ]
+        },
+        {
+          "claim": "The pull request updates the changelog.",
+          "citations": [
+            "E002"
+          ]
+        },
+        {
+          "claim": "The pull request modifies the project's configuration file.",
+          "citations": [
+            "E003"
+          ]
+        },
+        {
+          "claim": "The pull request updates the lock file for dependencies.",
+          "citations": [
+            "E004"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E001",
+          "kind": "changed_file",
+          "data": ".github/workflows/tests.yaml"
+        },
+        {
+          "id": "E002",
+          "kind": "changed_file",
+          "data": "CHANGES.rst"
+        },
+        {
+          "id": "E003",
+          "kind": "changed_file",
+          "data": "pyproject.toml"
+        },
+        {
+          "id": "E004",
+          "kind": "changed_file",
+          "data": "uv.lock"
+        },
+        {
+          "id": "E005",
+          "kind": "unrecognized_file",
+          "data": ".github/workflows/tests.yaml"
+        },
+        {
+          "id": "E006",
+          "kind": "unrecognized_file",
+          "data": "CHANGES.rst"
+        },
+        {
+          "id": "E007",
+          "kind": "unrecognized_file",
+          "data": "pyproject.toml"
+        },
+        {
+          "id": "E008",
+          "kind": "unrecognized_file",
+          "data": "uv.lock"
+        },
+        {
+          "id": "E009",
+          "kind": "pull_request_milestone",
+          "data": {
+            "title": "3.1.0",
+            "state": "open"
+          }
+        }
+      ]
+    }
+  ]
+}
