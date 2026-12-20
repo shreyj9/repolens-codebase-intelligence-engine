@@ -5,7 +5,7 @@ def analyze_changes(changed_files, known_files, edges):
     known = set(known_files)
     changed = set(changed_files)
 
-    # Reverse imports to find dependent files.
+    # Reverse import edges to identify potential dependent files.
     reverse = defaultdict(set)
 
     for source, target in edges:
